@@ -14,6 +14,10 @@
   plus an interactive command-line client for browsing, uploading and downloading files.
 </p>
 
+<p align="center">
+  <b><a href="https://abdulmuhaiminkhan.github.io/FTP-server-and-client/">Try a session in your browser</a></b> and read every command that crosses the wire.
+</p>
+
 ## ✨ Features
 
 **Server** (`putftpdlib_server.py`)
@@ -45,32 +49,41 @@
 
 ```bash
 git clone https://github.com/AbdulMuhaiminKhan/FTP-server-and-client.git
-cd FTP-server-and-client/FTP_server_FTP_client
-pip install pyftpdlib
+cd FTP-server-and-client
+pip install -r requirements.txt
 ```
 
-**1. Configure users** in `users.ini`, one per line:
+**1. Start the server.** It listens on `127.0.0.1:2121`, so it needs no admin rights and is not visible to other computers:
+
+```bash
+python FTP_server_FTP_client/putftpdlib_server.py
+```
+
+**2. Connect with the client** in a second terminal. Press Enter to accept the defaults and log in as `anonymous`, or use `abdul` with password `12345`:
+
+```bash
+python FTP_server_FTP_client/client.py
+```
+
+**Users** live in `users.ini`, one per line. Folders are relative to that file and are created if missing:
 
 ```
 <username> <password> <home_folder> <permissions>
-anonymous - <path>/public elr
+anonymous - public elr
 ```
 
-Permissions follow pyftpdlib: `e` change dir, `l` list, `r` download, `a` append, `d` delete, `f` rename, `m` make dir, `w` upload.
+Permissions follow pyftpdlib: `e` change dir, `l` list, `r` download, `a` append, `d` delete, `f` rename, `m` make dir, `w` upload, `M` change file mode, `T` change file time.
 
-**2. Start the server.** It listens on port 21, which needs admin rights on most systems:
+**Address and port** come from `FTP_HOST` and `FTP_PORT`. To let other computers on your network connect, set `FTP_HOST=0.0.0.0`.
+
+## ✅ Tests
 
 ```bash
-sudo python putftpdlib_server.py
+pip install pytest
+pytest
 ```
 
-> Before the first run, update the home folder paths in `users.ini` and the `log_file_path` in `putftpdlib_server.py` to folders on your machine.
-
-**3. Connect with the client** in a second terminal:
-
-```bash
-python client.py
-```
+Six tests start a real server and connect to it: users stay in their own folder, wrong passwords are refused, anonymous can read but not write, and a failed download leaves no file behind.
 
 ## 🔐 Notes
 
@@ -85,7 +98,7 @@ FTP_server_FTP_client/
 ├── client.py              # interactive FTP client
 ├── users.ini              # users, home folders and permissions
 ├── public/                # anonymous read-only share
-└── abdul/, emil/          # sample per-user folders
+└── abdul/, bill/          # sample per-user folders
 ```
 
 ---

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FTP Server and Client, try a session</title>
+<meta name="description" content="Log in to a small multi-user FTP server in your browser and read every command that crosses the wire, password included.">
+<meta property="og:title" content="FTP Server and Client">
+<meta property="og:description" content="Log in, list, download, and read every command that crosses the wire.">
+<meta property="og:image" content="https://abdulmuhaiminkhan.github.io/FTP-server-and-client/preview.png">
+<meta name="theme-color" content="#0b3b33">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap head">
+  <h1>Your FTP password travels in plain text</h1>
+  <p>Log in, and the printout shows what anyone on the network could read.</p>
+</header>
+<main>
+  <section class="wrap session" aria-label="Try an FTP session">
+    <div class="terminal">
+      <div class="who" role="group" aria-label="Log in as">
+        <span>Log in as</span>
+        <button data-user="abdul">abdul</button>
+        <button data-user="bill">bill</button>
+        <button data-user="anonymous">anonymous</button>
+      </div>
+      <div class="screen" id="screen" tabindex="0" role="log" aria-label="Client"></div>
+      <form id="prompt" autocomplete="off">
+        <label for="line" id="ps">ftp&gt;</label>
+        <input id="line" spellcheck="false" autocapitalize="off" autocorrect="off" disabled placeholder="Pick a user first">
+        <button>Send</button>
+      </form>
+      <div class="hints" id="hints" role="group" aria-label="Commands to try"></div>
+    </div>
+    <div class="paper">
+      <h2>What crosses the wire</h2>
+      <ol id="wire" tabindex="0" aria-label="Protocol log"></ol>
+    </div>
+  </section>
+
+  <section class="wrap folders">
+    <h2>One server, three separate folders</h2>
+    <p class="lead">Each login starts in its own folder and can’t climb out of it. To bill, abdul’s folder does not exist.</p>
+    <table>
+      <thead><tr><th scope="col">User</th><th scope="col">Folder</th><th scope="col">Look around</th><th scope="col">Download</th><th scope="col">Upload</th><th scope="col">Rename and delete</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">abdul</th><td>abdul/</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td></tr>
+        <tr><th scope="row">bill</th><td>bill/</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td></tr>
+        <tr><th scope="row">anonymous</th><td>public/</td><td class="y">yes</td><td class="y">yes</td><td class="n">no</td><td class="n">no</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="wrap run">
+    <div>
+      <h2>Run the real one</h2>
+      <p>The project is two Python files, a server built on pyftpdlib and a client built on ftplib. Start each in its own terminal.</p>
+      <p>Plain FTP is fine for learning how a protocol works. For real files over a real network, use SFTP or FTPS.</p>
+      <p><a class="go" href="https://github.com/AbdulMuhaiminKhan/FTP-server-and-client">Get the code</a></p>
+    </div>
+    <pre tabindex="0" aria-label="Commands">git clone https://github.com/AbdulMuhaiminKhan/FTP-server-and-client.git
+cd FTP-server-and-client
+pip install -r requirements.txt
+python FTP_server_FTP_client/putftpdlib_server.py
+
+# in a second terminal
+python FTP_server_FTP_client/client.py</pre>
+  </section>
+</main>
+<footer class="wrap">
+  <p>This page acts out a session in your browser and connects to nothing. Its replies were copied from the real server.</p>
+  <p>Made by <a href="https://abdulmuhaiminkhan.github.io/portfolio/">Abdul Muhaimin Khan</a> in Berlin, for a university networking course</p>
+</footer>
+<script src="session.js"></script>
+</body>
+</html>
