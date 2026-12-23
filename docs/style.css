@@ -1,0 +1,79 @@
+@font-face{font-family:Overpass;src:url(fonts/overpass.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Overpass Mono";src:url(fonts/overpass-mono.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Overpass Mono";src:url(fonts/overpass-mono-bold.woff2) format("woff2");font-weight:700;font-display:swap}
+/* The log is printed on green-bar paper, the striped continuous stationery of 1980s line printers. */
+:root{
+  --desk:#0b3b33; --desk-deep:#062a24; --glow:#c9f2d6; --dim:#8dbfae; --paper:#fbfffc; --bar:#cdeed6; --ink:#0c2b25; --hole:#0b3b33;
+  --alarm:#c92a0a; --alarm-soft:#ffd9cf; --lamp:#ffb547;
+  --text:Overpass,system-ui,sans-serif; --mono:"Overpass Mono",ui-monospace,monospace; --row:27px;
+}
+*{box-sizing:border-box;margin:0}
+html,body{overflow-x:clip}
+body{background:var(--desk);color:var(--glow);font:400 1.0625rem/1.55 var(--text)}
+.wrap{width:min(1240px,100% - 40px);margin-inline:auto}
+h1,h2{line-height:1.05;letter-spacing:-.02em;font-weight:800;overflow-wrap:break-word;min-width:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,4.6vw,3.9rem);max-width:17ch;color:var(--paper)}
+h2{font-size:clamp(1.8rem,3.6vw,2.8rem);color:var(--paper)}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+button,input{font:inherit}
+button{cursor:pointer}
+
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 48px;padding:36px 0 28px}
+.head p{max-width:36ch;font-size:1.15rem}
+.session{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:min(560px,100svh - 210px);min-height:440px}
+.terminal{background:var(--desk-deep);display:flex;flex-direction:column;min-width:0;min-height:0}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 18px}
+.who button,.hints button,#prompt button{background:none;border:1px solid var(--dim);color:var(--glow);padding:5px 12px 3px}
+.who button:hover,.hints button:hover,#prompt button:hover{background:var(--glow);color:var(--desk-deep)}
+.who button[aria-pressed=true]{background:var(--lamp);border-color:var(--lamp);color:var(--ink)}
+.screen{flex:1;overflow:auto;padding:8px 18px;font:400 .95rem/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.screen b{color:var(--lamp);font-weight:700}
+#prompt{display:flex;gap:10px;align-items:center;padding:10px 18px;font-family:var(--mono)}
+#prompt label{color:var(--lamp);font-weight:700}
+#line{flex:1;min-width:0;background:none;border:0;border-bottom:1px solid var(--dim);color:var(--paper);font-family:var(--mono);padding:6px 2px;border-radius:0}
+#line::placeholder{color:var(--dim)}
+#line:disabled{opacity:.7}
+.hints{display:flex;flex-wrap:wrap;gap:8px;padding:6px 18px 16px;min-height:56px}
+.hints button{font-family:var(--mono);font-size:.88rem}
+
+.paper{background:var(--paper);color:var(--ink);display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;padding-inline:34px}
+.paper::before,.paper::after{content:"";position:absolute;inset-block:0;width:34px;background:radial-gradient(circle at 50% 50%,var(--hole) 0 5px,transparent 5.6px) 0 0/34px var(--row)}
+.paper::before{left:0}.paper::after{right:0}
+.paper h2{font-size:1.15rem;letter-spacing:0;color:var(--ink);padding:17px 12px 10px;height:54px}
+#wire{list-style:none;padding:0;flex:1;overflow:auto;font:400 .9rem/var(--row) var(--mono);background:repeating-linear-gradient(var(--bar) 0 var(--row),var(--paper) var(--row) calc(var(--row)*2)) local}
+#wire li{display:grid;grid-template-columns:66px minmax(0,1fr);padding-inline:12px;overflow-wrap:anywhere}
+#wire li span{opacity:.72}
+#wire li.you{font-weight:700}
+#wire li.leak{background:var(--alarm);color:var(--paper)}
+#wire li.leak span{opacity:1}
+
+main section + section{margin-top:112px}
+.lead{font-size:1.2rem;margin:16px 0 32px;max-width:56ch}
+table{width:100%;border-collapse:collapse;font-size:1.1rem}
+th,td{text-align:left;padding:15px 16px 12px 0;border-top:1px solid var(--dim);font-weight:400}
+thead th{border:0;color:var(--dim);padding-bottom:8px}
+tbody th{font-weight:700;color:var(--paper)}
+.n{color:var(--lamp);font-weight:700}
+.run{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px 64px;align-items:center}
+.run p{margin-top:16px}
+.run pre{background:var(--desk-deep);padding:26px 28px;font:400 .95rem/1.75 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.go{display:inline-block;background:var(--lamp);color:var(--ink);font-weight:700;padding:12px 22px 9px;text-decoration:none;margin-top:6px}
+.go:hover{background:var(--paper)}
+.go:active{transform:translateY(1px)}
+footer{padding:96px 0 36px;color:var(--dim);display:grid;gap:4px}
+
+@media (max-width:820px){
+  .head{padding:24px 0 20px}
+  .session,.run{grid-template-columns:minmax(0,1fr)}
+  .session{height:auto}
+  .screen{height:210px;flex:none}
+  .paper{height:360px;padding-inline:26px}
+  .paper::before,.paper::after{width:26px;background-size:26px var(--row)}
+  #wire li{grid-template-columns:64px minmax(0,1fr);padding-inline:6px}
+  main section + section{margin-top:80px}
+  thead{display:none}
+  tbody tr{display:grid;grid-template-columns:1fr 1fr;padding:14px 0;border-top:1px solid var(--dim)}
+  tbody th,tbody td{border:0;padding:3px 0}
+  tbody td:nth-child(3)::before{content:"Look around: "} td:nth-child(4)::before{content:"Download: "} td:nth-child(5)::before{content:"Upload: "} td:nth-child(6)::before{content:"Change: "}
+}

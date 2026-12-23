@@ -1,5 +1,18 @@
 import ftplib
+import getpass
 import os
+
+def download(ftp, filename):
+    """Save to a temporary name first, so a failed download leaves no empty file behind."""
+    target = os.path.basename(filename)
+    partial = target + '.part'
+    try:
+        with open(partial, 'wb') as f:
+            ftp.retrbinary(f'RETR {filename}', f.write)
+        os.replace(partial, target)
+    finally:
+        if os.path.exists(partial):
+            os.remove(partial)
 
 def simple_ftp_client():
     
@@ -7,23 +20,21 @@ def simple_ftp_client():
     if not host:
         host = 'localhost'
 
-    port_str = input("Enter FTP port (default: 21): ").strip()
+    port_str = input("Enter FTP port (default: 2121): ").strip()
     if not port_str:
-        port = 21
+        port = 2121
     else:
         try:
             port = int(port_str)
         except ValueError:
-            print("Invalid port number. Using default 21.")
-            port = 21
+            print("Invalid port number. Using default 2121.")
+            port = 2121
 
     username = input("Enter username (default: anonymous): ").strip()
     if not username:
         username = 'anonymous'
 
-    password = input("Enter password (default: 6): ").strip()
-    if not password:
-        password = '6'
+    password = '' if username == 'anonymous' else getpass.getpass("Enter password: ")
 
     ftp = ftplib.FTP()
     
@@ -56,8 +67,7 @@ def simple_ftp_client():
                         print(f"Error changing local directory: {e}")
                 elif command.startswith('get '):
                     filename = command[4:].strip()
-                    with open(filename, 'wb') as f:
-                        ftp.retrbinary(f'RETR {filename}', f.write)
+                    download(ftp, filename)
                     print(f"Downloaded {filename}")
                 elif command.startswith('put '):
                     filename = command[4:].strip()
@@ -65,10 +75,10 @@ def simple_ftp_client():
                         print(f"Error: Local file '{filename}' not found.")
                         continue
                     with open(filename, 'rb') as f:
-                        ftp.storbinary(f'STOR {filename}', f)
+                        ftp.storbinary(f'STOR {os.path.basename(filename)}', f)
                     print(f"Uploaded {filename}")
                 elif command == 'help':
-                    print("Available commands: lcd , ls, pwd, cd <dir>, lcd <local-dir>, get <file>, put <file>, quit, exit")
+                    print("Available commands: ls, pwd, cd <dir>, lcd <local-dir>, get <file>, put <file>, quit, exit")
                 else:
                     print("Unknown command. Type 'help' for available commands.")
                     

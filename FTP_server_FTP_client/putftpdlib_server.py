@@ -1,74 +1,87 @@
-import os
 import logging
+import os
+
 from pyftpdlib.authorizers import DummyAuthorizer
 from pyftpdlib.handlers import FTPHandler
 from pyftpdlib.servers import FTPServer
-start_message = "FTP server started. IP: 0.0.0.0, Port: 21"
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+USERS_FILE = os.path.join(BASE_DIR, "users.ini")
+LOG_FILE = os.path.join(BASE_DIR, "ftp_server.log")
+# Port 21 needs admin rights on most systems, so the default is 2121.
+HOST = os.environ.get("FTP_HOST", "127.0.0.1")
+PORT = int(os.environ.get("FTP_PORT", "2121"))
+
 active_connections = 0
+
+
 class CustomHandler(FTPHandler):
+    banner = "Welcome to our server"
+
     def on_connect(self):
         global active_connections
-        active_connections +=1
-        print(f"client connected from {self.remote_port} {self.remote_ip}")
+        active_connections += 1
+        print(f"client connected from {self.remote_ip}:{self.remote_port}")
         print(f"Active users {active_connections}")
+
     def on_disconnect(self):
         global active_connections
-        active_connections -=1
-        print(f"client disconnected from {self.remote_port} {self.remote_ip}")
+        active_connections -= 1
+        print(f"client disconnected from {self.remote_ip}:{self.remote_port}")
         print(f"Active users {active_connections}")
+
     def on_login(self, username):
         print(f"User {username} logged in")
+
     def on_logout(self, username):
         print(f"User {username} logged out")
-        
-def load_users_from_list(authorizer, filename):
-    print(f"loading users from the {filename}")
-    with open(filename, 'r') as f:
-        for line in f:
+
+
+def load_users(authorizer, filename):
+    """Read one user per line: username password home_folder permissions."""
+    folder = os.path.dirname(os.path.abspath(filename))
+    with open(filename, "r", encoding="utf-8") as f:
+        for number, line in enumerate(f, start=1):
             line = line.strip()
-            if not line or line.startswith('#'):
+            if not line or line.startswith("#"):
                 continue
-            username, password, homedir, perm = line.split(' ')
-            if username == 'anonymous':
+            try:
+                username, password, rest = line.split(maxsplit=2)
+                homedir, perm = rest.rsplit(maxsplit=1)  # the folder name may contain spaces
+            except ValueError:
+                raise ValueError(f"{filename}, line {number}: expected 'username password folder permissions'")
+            homedir = os.path.join(folder, homedir)  # an absolute path stays as it is
+            os.makedirs(homedir, exist_ok=True)
+            if username == "anonymous":
                 authorizer.add_anonymous(homedir, perm=perm)
-                logging.info(f'anonymous user, folder {homedir}')
             else:
                 authorizer.add_user(username, password, homedir, perm=perm)
-                logging.info(f'non-anonymous user, folder {username}')
-def main():
-    log_file_path = "/Users/emil/Desktop/ftp_with_pytftpdlib/ftp_server.log"
-    logging.basicConfig(filename = log_file_path, level=logging.INFO, 
-                        format= "%(asctime)s - %(levelname)s - %(message)s")
-    
-    list_of_guests = DummyAuthorizer()
-    users_file_path = os.path.join(os.path.dirname(__file__), "users.ini")
-    load_users_from_list(list_of_guests, users_file_path)
+            logging.info("user %s, folder %s, permissions %s", username, homedir, perm)
 
-    handler = CustomHandler
-    handler.authorizer = list_of_guests
 
-    handler.banner = "Welcome to our server"
-    print(handler.banner)
-    # IP , port number
-    server = FTPServer(("0.0.0.0", 21), handler)
-
-    #max connncetion set.
+def make_server(host=HOST, port=PORT, users_file=USERS_FILE):
+    authorizer = DummyAuthorizer()
+    load_users(authorizer, users_file)
+    handler = type("Handler", (CustomHandler,), {"authorizer": authorizer})
+    server = FTPServer((host, port), handler)
     server.max_cons = 256
     server.max_cons_per_ip = 5
+    return server
 
-    #start_message = "FTP server started. IP: 0.0.0.0, Port: 21"
-    print(start_message)
-    logging.info(start_message)
-    print("Server is running. Press control + C to stop.")
+
+def main():
+    logging.basicConfig(filename=LOG_FILE, level=logging.INFO,
+                        format="%(asctime)s - %(levelname)s - %(message)s")
+    server = make_server()
+    print(f"FTP server started on {HOST}:{PORT}. Press Ctrl+C to stop.")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        None
+        pass
     finally:
-        print(" User pressed ctrl+C. Server is shutting down.")
+        print("Server is shutting down.")
         server.close_all()
+
 
 if __name__ == "__main__":
     main()
-
-
